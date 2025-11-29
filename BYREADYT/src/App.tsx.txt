@@ -1,0 +1,82 @@
+import { Toaster } from "react-hot-toast";
+import { Route, Switch } from "wouter";
+import ErrorBoundary from "./components/ErrorBoundary";
+import { ThemeProvider } from "./contexts/ThemeContext";
+import { ReadingProvider } from "./contexts/ReadingContext";
+import { AuthProvider } from "./contexts/AuthContext";
+import Home from "./pages/Home";
+import HistorietaDetail from "./pages/HistorietaDetail";
+import Dashboard from "./pages/Dashboard";
+import CreateHistorieta from "./pages/CreateHistorieta";
+import UserProfile from "./pages/UserProfile";
+import Favorites from "./pages/Favorites";
+import LectorComics from "./pages/LectorComics";
+import NotFound from "./pages/NotFound";
+
+// Importar useAuth aquí
+import { useAuth } from "./contexts/AuthContext";
+
+// Componente de ruta protegida
+function RutaProtegida({ component: Componente, ...rest }) {
+  const { estaAutenticado } = useAuth();
+  
+  return (
+    <Route 
+      {...rest} 
+      component={estaAutenticado ? Componente : () => <div className="min-h-screen bg-gradient-to-br from-purple-900 to-black text-white flex items-center justify-center">
+        <div className="text-center">
+          <h2 className="text-2xl mb-4">Acceso Restringido</h2>
+          <p className="mb-4">Necesitas iniciar sesión para ver esta página</p>
+          <button 
+            onClick={() => window.location.href = '/'}
+            className="bg-purple-600 px-4 py-2 rounded hover:bg-purple-700"
+          >
+            Volver al Inicio
+          </button>
+        </div>
+      </div>} 
+    />
+  );
+}
+
+function Router() {
+  return (
+    <Switch>
+      <Route path="/" component={Home} />
+      <Route path="/historieta/:id" component={HistorietaDetail} />
+      <Route path="/lector/:historietaId/:capituloId" component={LectorComics} />
+      <RutaProtegida path="/dashboard" component={Dashboard} />
+      <RutaProtegida path="/crear-historieta" component={CreateHistorieta} />
+      <Route path="/usuario/:userId" component={UserProfile} />
+      <RutaProtegida path="/favoritos" component={Favorites} />
+      <Route component={NotFound} />
+    </Switch>
+  );
+}
+
+function App() {
+  return (
+    <ErrorBoundary>
+      <ThemeProvider defaultTheme="dark">
+        <AuthProvider>
+          <ReadingProvider>
+            <Toaster 
+              position="top-right"
+              toastOptions={{
+                duration: 4000,
+                style: {
+                  background: '#4C1D95',
+                  color: 'white',
+                  border: '1px solid #7C3AED'
+                },
+              }}
+            />
+            <Router />
+          </ReadingProvider>
+        </AuthProvider>
+      </ThemeProvider>
+    </ErrorBoundary>
+  );
+}
+
+export default App;

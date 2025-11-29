@@ -1,0 +1,157 @@
+import { useRoute, Link } from 'wouter';
+import { useAuth } from '../contexts/AuthContext';
+
+function HistorietaDetail() {
+  const [, params] = useRoute("/historieta/:id");
+  const { user } = useAuth();
+  
+  const historieta = {
+    id: params?.id,
+    titulo: 'El Guerrero del Amanecer',
+    descripcion: 'Una épica aventura de fantasía donde un joven guerrero descubre poderes ancestrales mientras protege su aldea de criaturas oscuras. Una historia llena de magia, amistad y batallas emocionantes.',
+    portada: 'https://placehold.co/400x600/7e22ce/white?text=Portada+Detalle',
+    autor: { 
+      id: '1', 
+      nombre: 'Carlos Artista',
+      avatar: 'https://placehold.co/100x100/7e22ce/white?text=CA',
+      seguidores: 12458
+    },
+    genero: 'Acción',
+    capitulos: 15,
+    rating: 4.5,
+    vistas: 50245,
+    favoritos: 2145,
+    comentarios: 845,
+    fechaPublicacion: '2024-01-15',
+    estado: 'activa'
+  };
+
+  const capitulos = Array.from({ length: historieta.capitulos }, (_, i) => ({
+    numero: i + 1,
+    titulo: `Capítulo ${i + 1}: ${i === 0 ? 'El Comienzo' : i === 14 ? 'Final Épico' : 'Aventura Continua'}`,
+    vistas: 50245 - (i * 3000),
+    fecha: '2024-01-' + (15 + i)
+  }));
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-purple-900 via-black to-purple-950 text-white py-8">
+      <div className="container mx-auto px-4 max-w-6xl">
+        <Link href="/">
+          <button className="mb-6 bg-purple-600 px-4 py-2 rounded hover:bg-purple-700 transition-colors">
+            ← Volver al Inicio
+          </button>
+        </Link>
+
+        <div className="flex flex-col lg:flex-row gap-8 mb-8">
+          {/* Portada */}
+          <div className="lg:w-1/3">
+            <img 
+              src={historieta.portada} 
+              alt={historieta.titulo}
+              className="w-full rounded-2xl shadow-2xl"
+            />
+          </div>
+
+          {/* Información */}
+          <div className="lg:w-2/3">
+            <h1 className="text-4xl lg:text-5xl font-bold mb-4">{historieta.titulo}</h1>
+            
+            {/* Autor */}
+            <Link href={`/usuario/${historieta.autor.id}`}>
+              <div className="flex items-center gap-3 mb-6 cursor-pointer hover:opacity-80 transition-opacity">
+                <img 
+                  src={historieta.autor.avatar} 
+                  alt={historieta.autor.nombre}
+                  className="w-12 h-12 rounded-full"
+                />
+                <div>
+                  <p className="font-semibold">por {historieta.autor.nombre}</p>
+                  <p className="text-sm text-purple-300">{historieta.autor.seguidores.toLocaleString()} seguidores</p>
+                </div>
+              </div>
+            </Link>
+
+            {/* Rating y Stats */}
+            <div className="flex flex-wrap gap-4 mb-6">
+              <div className="flex items-center gap-2">
+                <span className="text-yellow-400 text-xl">⭐</span>
+                <span className="font-bold">{historieta.rating}</span>
+                <span className="text-purple-300">({historieta.vistas.toLocaleString()})</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <span>🎭</span>
+                <span>{historieta.genero}</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <span>📖</span>
+                <span>{historieta.capitulos} capítulos</span>
+              </div>
+              <div className={`px-3 py-1 rounded-full text-sm ${
+                historieta.estado === 'activa' ? 'bg-green-500' : 'bg-gray-500'
+              }`}>
+                {historieta.estado === 'activa' ? 'En Publicación' : 'Completada'}
+              </div>
+            </div>
+
+            {/* Descripción */}
+            <div className="mb-6">
+              <h2 className="text-xl font-bold mb-3">📝 Sinopsis</h2>
+              <p className="text-purple-200 leading-relaxed">{historieta.descripcion}</p>
+            </div>
+
+            {/* Estadísticas */}
+            <div className="grid grid-cols-3 gap-4 mb-6">
+              <div className="text-center">
+                <div className="text-2xl font-bold text-purple-400">{historieta.vistas.toLocaleString()}</div>
+                <div className="text-sm text-purple-300">Lecturas</div>
+              </div>
+              <div className="text-center">
+                <div className="text-2xl font-bold text-pink-400">{historieta.favoritos.toLocaleString()}</div>
+                <div className="text-sm text-purple-300">Favoritos</div>
+              </div>
+              <div className="text-center">
+                <div className="text-2xl font-bold text-blue-400">{historieta.comentarios.toLocaleString()}</div>
+                <div className="text-sm text-purple-300">Comentarios</div>
+              </div>
+            </div>
+
+            {/* Botones de Acción */}
+            <div className="flex gap-4">
+              <button className="flex-1 bg-gradient-to-r from-purple-600 to-pink-600 py-3 rounded-lg font-bold hover:from-purple-700 hover:to-pink-700 transition-all">
+                📖 Leer Primer Capítulo
+              </button>
+              <button className="px-6 bg-purple-800 bg-opacity-50 border border-purple-600 rounded-lg hover:bg-purple-700 transition-colors">
+                ❤️
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Lista de Capítulos */}
+        <div className="bg-purple-800 bg-opacity-20 rounded-2xl p-6">
+          <h2 className="text-2xl font-bold mb-6">📚 Capítulos ({historieta.capitulos})</h2>
+          <div className="space-y-3">
+            {capitulos.map((capitulo, index) => (
+              <div key={capitulo.numero} className="flex items-center justify-between bg-purple-900 bg-opacity-30 rounded-lg p-4 hover:bg-purple-800 hover:bg-opacity-40 transition-colors cursor-pointer">
+                <div className="flex items-center gap-4">
+                  <div className="w-8 h-8 bg-purple-600 rounded-full flex items-center justify-center text-sm font-bold">
+                    {capitulo.numero}
+                  </div>
+                  <div>
+                    <h3 className="font-semibold">{capitulo.titulo}</h3>
+                    <p className="text-sm text-purple-300">{capitulo.vistas.toLocaleString()} lecturas</p>
+                  </div>
+                </div>
+                <button className="bg-purple-600 px-4 py-2 rounded text-sm hover:bg-purple-700 transition-colors">
+                  Leer
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default HistorietaDetail;

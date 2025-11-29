@@ -1,0 +1,202 @@
+import { useState, useEffect } from 'react';
+import { Link } from 'wouter';
+import { useAuth } from '../contexts/AuthContext';
+
+const GENEROS = ['Acción', 'Aventura', 'Misterio', 'Terror', 'Drama', 'Comedia', 'Romance', 'Fantasía'];
+
+function Home() {
+  const [historietas, setHistorietas] = useState([]);
+  const [generoSeleccionado, setGeneroSeleccionado] = useState('Todos');
+  const { user, estaAutenticado } = useAuth();
+
+  useEffect(() => {
+    const historietasEjemplo = [
+      {
+        id: '1',
+        titulo: 'El Guerrero del Amanecer',
+        autor: { id: '1', nombre: 'Carlos Artista' },
+        portada: 'https://placehold.co/400x600/7e22ce/white?text=Portada+Ejemplo',
+        genero: 'Acción',
+        fechaLanzamiento: new Date(),
+        capitulos: 15,
+        esNuevoLanzamiento: true,
+        estado: 'activa',
+        rating: 4.5,
+        vistas: 12500
+      },
+      {
+        id: '2',
+        titulo: 'Risas en la Oficina',
+        autor: { id: '2', nombre: 'Ana Cómica' },
+        portada: 'https://placehold.co/400x600/7e22ce/white?text=Comedia+Divertida',
+        genero: 'Comedia',
+        fechaLanzamiento: new Date(),
+        capitulos: 8,
+        esNuevoLanzamiento: true,
+        estado: 'activa',
+        rating: 4.2,
+        vistas: 8900
+      },
+      {
+        id: '3',
+        titulo: 'Amor en la Ciudad',
+        autor: { id: '3', nombre: 'María Romántica' },
+        portada: 'https://placehold.co/400x600/7e22ce/white?text=Romance+Urbano',
+        genero: 'Romance',
+        fechaLanzamiento: new Date(),
+        capitulos: 12,
+        esNuevoLanzamiento: false,
+        estado: 'activa',
+        rating: 4.7,
+        vistas: 15600
+      }
+    ];
+    setHistorietas(historietasEjemplo);
+  }, []);
+
+  const nuevosLanzamientos = historietas.filter(h => h.esNuevoLanzamiento);
+  const historietasFiltradas = generoSeleccionado === 'Todos' 
+    ? historietas 
+    : historietas.filter(h => h.genero === generoSeleccionado);
+
+  const topLeidos = [...historietas]
+    .sort((a, b) => b.vistas - a.vistas)
+    .slice(0, 15);
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-purple-900 via-black to-purple-950 text-white">
+      {/* Header */}
+      <section className="text-center py-20 px-4">
+        <h1 className="text-5xl md:text-6xl font-bold mb-4 bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">
+          Byready
+        </h1>
+        <p className="text-xl text-purple-300 mb-8">Siempre listo para leer</p>
+        <div className="flex gap-4 justify-center flex-wrap">
+          <Link href="/crear-historieta">
+            <button className="bg-purple-600 px-8 py-3 rounded-lg font-bold hover:bg-purple-700 transition-colors">
+              Crear Historieta
+            </button>
+          </Link>
+          <button className="border border-purple-500 px-8 py-3 rounded-lg font-bold hover:bg-purple-800 hover:bg-opacity-30 transition-colors">
+            Explorar Biblioteca
+          </button>
+        </div>
+      </section>
+
+      {/* Top 15 Más Leídos */}
+      <section className="container mx-auto px-4 py-8">
+        <h2 className="text-3xl font-bold mb-6">🏆 Top 15 Más Leídos</h2>
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+          {topLeidos.map((historieta, index) => (
+            <Link key={historieta.id} href={`/historieta/${historieta.id}`}>
+              <div className="cursor-pointer bg-purple-800 bg-opacity-20 rounded-lg p-3 hover:bg-opacity-30 transition-all">
+                <div className="flex items-center mb-2">
+                  <div className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold
+                    ${index === 0 ? 'bg-yellow-500' : 
+                      index === 1 ? 'bg-gray-400' : 
+                      index === 2 ? 'bg-orange-600' : 'bg-purple-600'}`}>
+                    {index + 1}
+                  </div>
+                  <span className="text-xs ml-2 bg-purple-600 px-2 py-1 rounded">
+                    {historieta.vistas.toLocaleString()} vistas
+                  </span>
+                </div>
+                <img 
+                  src={historieta.portada} 
+                  alt={historieta.titulo}
+                  className="w-full h-32 object-cover rounded-lg mb-2"
+                />
+                <h3 className="font-bold text-sm line-clamp-2">{historieta.titulo}</h3>
+                <p className="text-xs text-purple-300">{historieta.autor.nombre}</p>
+              </div>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* Nuevos Lanzamientos */}
+      <section className="container mx-auto px-4 py-8">
+        <h2 className="text-3xl font-bold mb-6">🔥 Nuevos Lanzamientos</h2>
+        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
+          {nuevosLanzamientos.map(historieta => (
+            <Link key={historieta.id} href={`/historieta/${historieta.id}`}>
+              <div className="cursor-pointer group">
+                <div className="relative overflow-hidden rounded-lg">
+                  <img 
+                    src={historieta.portada} 
+                    alt={historieta.titulo}
+                    className="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-300"
+                  />
+                  <div className="absolute top-2 right-2 bg-red-500 text-white px-2 py-1 rounded text-xs font-bold">
+                    NUEVO
+                  </div>
+                </div>
+                <h3 className="font-semibold mt-2 text-sm group-hover:text-purple-300 line-clamp-2">
+                  {historieta.titulo}
+                </h3>
+                <p className="text-xs text-purple-300 mt-1">{historieta.autor.nombre}</p>
+              </div>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* Explorar por Géneros */}
+      <section className="container mx-auto px-4 py-8">
+        <h2 className="text-3xl font-bold mb-6">📚 Explorar por Géneros</h2>
+        
+        <div className="flex flex-wrap gap-2 mb-6">
+          <button
+            className={`px-4 py-2 rounded-full transition-colors ${
+              generoSeleccionado === 'Todos' 
+                ? 'bg-purple-600 text-white' 
+                : 'bg-purple-800 bg-opacity-50 hover:bg-purple-700'
+            }`}
+            onClick={() => setGeneroSeleccionado('Todos')}
+          >
+            Todos
+          </button>
+          {GENEROS.map(genero => (
+            <button
+              key={genero}
+              className={`px-4 py-2 rounded-full transition-colors ${
+                generoSeleccionado === genero 
+                  ? 'bg-purple-600 text-white' 
+                  : 'bg-purple-800 bg-opacity-50 hover:bg-purple-700'
+              }`}
+              onClick={() => setGeneroSeleccionado(genero)}
+            >
+              {genero}
+            </button>
+          ))}
+        </div>
+
+        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
+          {historietasFiltradas.map(historieta => (
+            <Link key={historieta.id} href={`/historieta/${historieta.id}`}>
+              <div className="cursor-pointer group bg-purple-800 bg-opacity-20 rounded-lg p-3 hover:bg-opacity-30 transition-all">
+                <img 
+                  src={historieta.portada} 
+                  alt={historieta.titulo}
+                  className="w-full h-40 object-cover rounded-lg mb-3"
+                />
+                <h3 className="font-bold text-sm group-hover:text-purple-300 line-clamp-2">
+                  {historieta.titulo}
+                </h3>
+                <p className="text-xs text-purple-300">{historieta.autor.nombre}</p>
+                <div className="flex justify-between items-center mt-2">
+                  <span className="text-yellow-400 text-xs">⭐ {historieta.rating}</span>
+                  <span className="text-xs bg-purple-600 px-2 py-1 rounded">
+                    {historieta.capitulos} caps
+                  </span>
+                </div>
+              </div>
+            </Link>
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+}
+
+export default Home;
